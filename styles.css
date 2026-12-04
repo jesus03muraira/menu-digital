@@ -88,3 +88,7 @@ h1, h2, h3 { font-family: "Inter Tight", Inter, sans-serif; letter-spacing: -0.0
 .btn-verde { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 12px; background: var(--verde); color: #FFFFFF; min-height: 52px; font-size: 15px; font-weight: 600; cursor: pointer; }
 .nota { text-align: center; font-size: 12px; color: var(--suave); margin: 10px 0 0; }
 .error { color: #A3261B; font-size: 13px; margin: 0 0 10px; }
+
+.open.cerrado { color: #A3261B; }
+.aviso { margin: 14px 20px 0; padding: 12px 14px; background: #FBEDEA; color: #7A1E14; border-radius: 10px; font-size: 14px; }
+.btn-verde:disabled { opacity: .6; cursor: wait; }

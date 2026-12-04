@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Panel del restaurante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <!-- Acceso -->
+  <section class="login" id="vistaLogin" hidden>
+    <form class="login-caja" id="formLogin">
+      <h1>Panel del restaurante</h1>
+      <p class="suave">Entra con el correo y la contraseña del negocio.</p>
+      <label class="campo">Correo
+        <input id="correo" type="email" autocomplete="username" required>
+      </label>
+      <label class="campo">Contraseña
+        <input id="clave" type="password" autocomplete="current-password" required>
+      </label>
+      <p class="error" id="errorLogin" hidden></p>
+      <button class="btn-negro" type="submit" id="btnEntrar">Entrar</button>
+    </form>
+  </section>
+
+  <!-- Panel -->
+  <div class="app" id="vistaPanel" hidden>
+    <header class="top">
+      <div>
+        <span class="suave" id="fecha"></span>
+        <h1 id="nombreNegocio">Tu negocio</h1>
+      </div>
+      <label class="pill-abierto" id="pillAbierto">
+        <input type="checkbox" id="abierto">
+        <span id="txtAbierto">Abierto</span>
+      </label>
+    </header>
+
+    <main class="contenido">
+      <!-- Pedidos -->
+      <section id="tab-pedidos">
+        <div class="kpis">
+          <div><span>Pedidos hoy</span><strong id="kPedidos">0</strong></div>
+          <div><span>Ventas hoy</span><strong id="kVentas">$0</strong></div>
+          <div><span>Ticket prom.</span><strong id="kTicket">$0</strong></div>
+        </div>
+        <div class="filtros" role="tablist" aria-label="Filtrar pedidos">
+          <button role="tab" data-filtro="activos" aria-selected="true">Activos <span id="cActivos"></span></button>
+          <button role="tab" data-filtro="hoy" aria-selected="false">Todos los de hoy</button>
+        </div>
+        <div id="listaPedidos"></div>
+        <p class="vacio" id="sinPedidos" hidden>Sin pedidos por ahora. Esta pantalla se actualiza sola.</p>
+      </section>
+
+      <!-- Menú -->
+      <section id="tab-menu" hidden>
+        <h2>Menú</h2>
+        <p class="suave">Los cambios se guardan solos y se ven en el menú al momento.</p>
+        <div id="listaProductos"></div>
+
+        <h2>Agregar producto</h2>
+        <form class="tarjeta form-nuevo" id="formNuevo">
+          <label class="campo">Nombre<input id="nNombre" required maxlength="80"></label>
+          <label class="campo">Categoría<input id="nCategoria" required maxlength="40" list="categorias"></label>
+          <datalist id="categorias"></datalist>
+          <label class="campo">Precio<input id="nPrecio" type="number" min="0" step="0.5" required inputmode="decimal"></label>
+          <label class="campo">Descripción<input id="nDesc" maxlength="200"></label>
+          <button class="btn-negro" type="submit">Agregar</button>
+        </form>
+      </section>
+
+      <!-- Ajustes -->
+      <section id="tab-ajustes" hidden>
+        <h2>Ajustes</h2>
+        <div class="tarjeta">
+          <label class="campo">Costo de envío
+            <input id="costoEnvio" type="number" min="0" step="1" inputmode="decimal">
+          </label>
+          <p class="suave" style="margin:8px 0 0">Se cobra solo en pedidos a domicilio.</p>
+        </div>
+        <div class="tarjeta">
+          <p class="suave" style="margin:0 0 4px">Sesión iniciada como</p>
+          <strong id="usuario"></strong>
+          <button class="btn-borde" id="salir" style="margin-top:12px">Cerrar sesión</button>
+        </div>
+        <p class="suave">Menú para clientes: <a href="../" target="_blank" rel="noopener">abrir</a></p>
+      </section>
+    </main>
+
+    <nav class="nav" aria-label="Secciones">
+      <button data-tab="pedidos" aria-current="page">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>
+        Pedidos<span class="punto" id="puntoNuevos" hidden></span>
+      </button>
+      <button data-tab="menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        Menú
+      </button>
+      <button data-tab="ajustes">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+        Ajustes
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../config.js"></script>
+  <script src="../menu.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

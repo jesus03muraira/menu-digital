@@ -1,5 +1,34 @@
-(function () {
+(async function () {
   const M = window.MENU;
+  const SB = window.SUPABASE || {};
+  const conBase = SB.url && SB.key && SB.key !== "PENDIENTE";
+  const headers = { apikey: SB.key, Authorization: "Bearer " + SB.key, "Content-Type": "application/json" };
+  let abierto = true;
+
+  // ---------- Cargar menú y configuración desde la base de datos ----------
+  if (conBase) {
+    try {
+      const [rp, rc] = await Promise.all([
+        fetch(SB.url + "/rest/v1/productos?select=*&activo=eq.true&order=orden", { headers }),
+        fetch(SB.url + "/rest/v1/config?select=*&id=eq.1", { headers })
+      ]);
+      if (!rp.ok || !rc.ok) throw new Error("respuesta " + rp.status + "/" + rc.status);
+      const filas = await rp.json();
+      const cfg = (await rc.json())[0];
+      if (filas.length) {
+        const cats = [];
+        filas.forEach((f) => {
+          let c = cats.find((x) => x.nombre === f.categoria);
+          if (!c) { c = { id: f.categoria.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-"), nombre: f.categoria, productos: [] }; cats.push(c); }
+          c.productos.push({ id: f.id, nombre: f.nombre, desc: f.descripcion, precio: Number(f.precio), img: f.img, etiquetas: f.etiquetas || [], agotado: f.agotado });
+        });
+        M.categorias = cats;
+      }
+      if (cfg) { abierto = cfg.abierto; M.costoEnvio = Number(cfg.costo_envio); }
+    } catch (err) {
+      console.warn("No se pudo leer la base de datos; se usa menu.js", err);
+    }
+  }
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => "$" + n.toLocaleString("es-MX");
   const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -17,6 +46,11 @@
   $("horario").textContent = M.horario;
   $("tiempo").textContent = M.tiempoEntrega;
   $("envio").textContent = M.costoEnvio;
+  if (!abierto) {
+    document.querySelector(".open").textContent = "Cerrado";
+    document.querySelector(".open").classList.add("cerrado");
+    $("avisoCerrado").hidden = false;
+  }
   if (M.portada) {
     $("cover").style.backgroundImage = "url('" + M.portada + "')";
     $("cover").classList.add("con-foto");
@@ -67,7 +101,7 @@
           '<div class="txt"><span class="nom">' + p.nombre + '</span><span class="desc">' + p.desc +
           '</span><span class="precio">' + fmt(p.precio) + "</span></div>" +
           '<div class="foto"><div class="img"' + img + ">" + (p.img ? "" : "Foto") + "</div>" +
-          (p.agotado ? '<span class="tag-agotado">Agotado</span>' : botonAgregar(p)) + "</div></div>";
+          (p.agotado ? '<span class="tag-agotado">Agotado</span>' : abierto ? botonAgregar(p) : "") + "</div></div>";
       });
     });
     $("lista").innerHTML = html;
@@ -125,31 +159,73 @@
   function cerrar() { $("hoja").hidden = true; document.body.style.overflow = ""; $("error").hidden = true; }
 
   // ---------- Enviar por WhatsApp ----------
-  function enviar() {
+  async function enviar() {
     const nombre = $("cliente").value.trim();
     const dir = $("direccion").value.trim();
     if (!nombre || (entrega === "domicilio" && !dir)) {
-      $("error").textContent = entrega === "domicilio" ? "Escribe tu nombre y dirección." : "Escribe tu nombre.";
-      $("error").hidden = false;
+      mostrarError(entrega === "domicilio" ? "Escribe tu nombre y dirección." : "Escribe tu nombre.");
       return;
     }
-    const envio = entrega === "domicilio" ? M.costoEnvio : 0;
+    const boton = $("enviar");
+    boton.disabled = true;
+    $("error").hidden = true;
+
+    let folio = null;
+    let envio = entrega === "domicilio" ? M.costoEnvio : 0;
+    let total = subtotal() + envio;
+    if (conBase) {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 6000);
+        const r = await fetch(SB.url + "/rest/v1/rpc/crear_pedido", {
+          method: "POST", headers, signal: ctrl.signal,
+          body: JSON.stringify({
+            p_cliente: nombre, p_entrega: entrega, p_direccion: entrega === "domicilio" ? dir : "",
+            p_pago: $("pago").value, p_notas: $("notas").value.trim(),
+            p_items: Object.entries(carrito).map(([id, cantidad]) => ({ id, cantidad }))
+          })
+        });
+        clearTimeout(t);
+        const datos = await r.json();
+        if (!r.ok) {
+          // El restaurante cerró o un producto se agotó: avisar en vez de mandar el pedido
+          if (datos && /cerrado|no disponible|inválido/i.test(datos.message || "")) {
+            mostrarError(/cerrado/i.test(datos.message) ? "El restaurante está cerrado en este momento." : "Uno de tus productos ya no está disponible. Actualiza la página.");
+            boton.disabled = false;
+            return;
+          }
+          throw new Error(datos && datos.message);
+        }
+        folio = datos.id;
+        envio = Number(datos.envio);
+        total = Number(datos.total);
+      } catch (err) {
+        console.warn("No se guardó el pedido; se envía solo por WhatsApp", err);
+      }
+    }
+
     const lineas = Object.entries(carrito).map(([id, q]) => "• " + q + " × " + productos[id].nombre + " — " + fmt(productos[id].precio * q));
     const msg = [
-      "Hola, quiero hacer un pedido:",
+      folio ? "Hola, quiero hacer un pedido (#" + folio + "):" : "Hola, quiero hacer un pedido:",
       "",
       ...lineas,
       "",
       "Subtotal: " + fmt(subtotal()),
       entrega === "domicilio" ? "Envío: " + fmt(envio) : null,
-      "*Total: " + fmt(subtotal() + envio) + "*",
+      "*Total: " + fmt(total) + "*",
       "",
       "Nombre: " + nombre,
       "Entrega: " + (entrega === "domicilio" ? "A domicilio — " + dir : "Paso a recoger"),
       "Pago: " + $("pago").value,
       $("notas").value.trim() ? "Notas: " + $("notas").value.trim() : null
     ].filter((l) => l !== null).join("\n");
-    window.open("https://wa.me/" + M.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
+    boton.disabled = false;
+    window.location.href = "https://wa.me/" + M.whatsapp + "?text=" + encodeURIComponent(msg);
+  }
+
+  function mostrarError(t) {
+    $("error").textContent = t;
+    $("error").hidden = false;
   }
 
   // ---------- Eventos ----------
