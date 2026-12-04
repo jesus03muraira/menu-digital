@@ -2,7 +2,7 @@
   const M = window.MENU;
   const SB = window.SUPABASE || {};
   const conBase = SB.url && SB.key && SB.key !== "PENDIENTE";
-  const headers = { apikey: SB.key, Authorization: "Bearer " + SB.key, "Content-Type": "application/json" };
+  const headers = { apikey: SB.key, "Content-Type": "application/json" };
   let abierto = true;
 
   // ---------- Cargar menú y configuración desde la base de datos ----------

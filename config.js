@@ -2,5 +2,5 @@
 // la seguridad la ponen las reglas (RLS) de la base de datos.
 window.SUPABASE = {
   url: "https://tuhswvyytsudmwxavzmx.supabase.co",
-  key: "PENDIENTE"
+  key: "sb_publishable_DdYFJlF0ufythqfNsu8PsQ_MkMTnyzb"
 };
