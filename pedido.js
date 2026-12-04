@@ -61,6 +61,7 @@
       '<div class="total"><span>Total</span><span>' + fmt(p.total) + "</span></div>";
     $("resumen").hidden = false;
 
+    if (p.estatus !== "nuevo") { $("pasoWa").hidden = true; sessionStorage.removeItem("wa-" + id); }
     if (anterior && anterior !== p.estatus) avisar(t.titulo, t.detalle);
     anterior = p.estatus;
 
