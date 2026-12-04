@@ -58,6 +58,8 @@
     await Promise.all([cargarConfig(), cargarPedidos(), cargarProductos()]);
     clearInterval(timer);
     timer = setInterval(cargarPedidos, 15000);
+    // Revisar cada minuto si se publicó una versión nueva del panel
+    setInterval(() => window.revisarVersion && window.revisarVersion(), 60000);
   }
 
   function mostrarLogin(msg) {

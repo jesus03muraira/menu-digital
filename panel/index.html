@@ -8,7 +8,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="panel.css?v=1796408534">
+  <link rel="stylesheet" href="panel.css?v=1796408924">
+  <script>
+    // Si hay una versión nueva publicada, recargar con ella (evita usar código viejo guardado en caché)
+    window.APP_V = "1796408924";
+    window.revisarVersion = function () {
+      fetch("../version.txt?" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
+        v = v.trim();
+        if (v && v !== window.APP_V && new URLSearchParams(location.search).get("v") !== v) {
+          var q = new URLSearchParams(location.search); q.set("v", v);
+          location.replace(location.pathname + "?" + q.toString() + location.hash);
+        }
+      }).catch(function () {});
+    };
+    window.revisarVersion();
+  </script>
 </head>
 <body>
   <!-- Acceso -->
@@ -116,9 +130,9 @@
   <div class="toast" id="toast" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../config.js?v=1796408534"></script>
-  <script src="../menu.js?v=1796408534"></script>
-  <script src="../estados.js?v=1796408534"></script>
-  <script src="panel.js?v=1796408534"></script>
+  <script src="../config.js?v=1796408924"></script>
+  <script src="../menu.js?v=1796408924"></script>
+  <script src="../estados.js?v=1796408924"></script>
+  <script src="panel.js?v=1796408924"></script>
 </body>
 </html>

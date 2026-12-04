@@ -20,7 +20,7 @@ Las fotos van en una carpeta `img/` y se referencian como `"img/pastor.jpg"`.
 - Cada pedido se guarda con folio antes de abrir WhatsApp. Los precios y totales los calcula la base de datos (`supabase/schema.sql`).
 - Solo las cuentas registradas en la tabla `duenos` pueden ver pedidos o editar el menú. Para dar acceso a otra persona: crea el usuario en Supabase (Authentication → Users) y ejecuta
   `insert into public.duenos (user_id) select id from auth.users where email = 'correo@ejemplo.com';`
-- Al cambiar código, sube el número `?v=` de los archivos en `index.html` y `panel/index.html` para que los celulares no usen una versión vieja.
+- Antes de subir cambios de código, corre `sh publicar.sh`: marca una versión nueva y el panel, el menú y el seguimiento se recargan solos con ella.
 
 ## Publicación
 
