@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Tu pedido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1796408534">
+  <link rel="stylesheet" href="pedido.css?v=1796408534">
+</head>
+<body>
+  <main class="seg">
+    <a class="volver" href="./">← Volver al menú</a>
+
+    <p class="seg-folio" id="folio">Pedido</p>
+    <h1 id="titulo">Cargando…</h1>
+    <p class="seg-detalle" id="detalle"></p>
+
+    <div class="paso-wa" id="pasoWa" hidden>
+      <p><strong>Último paso:</strong> manda tu pedido al restaurante por WhatsApp para que lo confirme.</p>
+      <a class="btn-verde" id="btnWa" href="#" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"></path></svg>
+        Enviar pedido por WhatsApp
+      </a>
+    </div>
+
+    <ol class="pasos" id="pasos"></ol>
+
+    <div class="avisos" id="avisos" hidden>
+      <div>
+        <strong>Avisos en este teléfono</strong>
+        <p id="avisosTxt">Te mandamos una notificación cuando cambie tu pedido.</p>
+      </div>
+      <button class="btn-borde" id="btnAvisos">Activar</button>
+    </div>
+    <p class="nota-avisos" id="notaAvisos" hidden></p>
+
+    <section class="resumen" id="resumen" hidden>
+      <h2>Resumen</h2>
+      <ul id="items"></ul>
+      <div class="totales" id="totales"></div>
+    </section>
+
+    <p class="nota-avisos">Esta página se actualiza sola. También te avisaremos por WhatsApp.</p>
+  </main>
+
+  <script src="config.js?v=1796408534"></script>
+  <script src="menu.js?v=1796408534"></script>
+  <script src="estados.js?v=1796408534"></script>
+  <script src="pedido.js?v=1796408534"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+.seg { max-width: 560px; margin: 0 auto; padding: 16px 20px 40px; }
+.volver { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--suave); text-decoration: none; }
+.seg-folio { margin: 12px 0 4px; font-size: 13px; color: var(--suave); font-weight: 600; }
+.seg h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+.seg-detalle { margin: 8px 0 0; font-size: 15px; color: var(--suave); line-height: 1.45; }
+
+.paso-wa { margin-top: 20px; padding: 16px; border: 1px solid #CDE5D7; background: #F2F9F5; border-radius: 14px; }
+.paso-wa p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; }
+.paso-wa .btn-verde { text-decoration: none; }
+
+.pasos { list-style: none; padding: 0; margin: 28px 0 0; }
+.pasos li { position: relative; display: flex; align-items: center; gap: 14px; padding: 0 0 22px; font-size: 15px; color: var(--suave); }
+.pasos li::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: var(--linea); }
+.pasos li:last-child { padding-bottom: 0; }
+.pasos li:last-child::before { display: none; }
+.pasos .bola { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #D5D5D5; background: #FFFFFF; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.pasos li.hecho { color: var(--texto); }
+.pasos li.hecho .bola { background: var(--verde); border-color: var(--verde); color: #FFFFFF; }
+.pasos li.hecho::before { background: var(--verde); }
+.pasos li.actual { color: var(--texto); font-weight: 600; }
+.pasos li.actual .bola { border-color: var(--verde); box-shadow: 0 0 0 4px #DDEFE5; }
+.pasos li.actual .bola::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--verde); }
+.pasos.cancelado li { color: var(--suave); }
+
+.avisos { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: 14px; }
+.avisos strong { font-size: 14px; }
+.avisos p { margin: 2px 0 0; font-size: 13px; color: var(--suave); }
+.nota-avisos { font-size: 12px; color: var(--suave); margin: 10px 0 0; line-height: 1.45; }
+
+.resumen { margin-top: 28px; border-top: 1px solid var(--linea); }
+.resumen h2 { font-size: 16px; margin: 18px 0 8px; }
+.resumen ul { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.resumen li { display: flex; justify-content: space-between; padding: 5px 0; }

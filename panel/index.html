@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="panel.css?v=1796407807">
+  <link rel="stylesheet" href="panel.css?v=1796408534">
 </head>
 <body>
   <!-- Acceso -->
@@ -83,6 +83,12 @@
           <p class="suave" style="margin:8px 0 0">Se cobra solo en pedidos a domicilio.</p>
         </div>
         <div class="tarjeta">
+          <label class="fila-check">
+            <input type="checkbox" id="avisarWa">
+            <span><strong>Avisar al cliente por WhatsApp</strong><br><span class="suave">Al aceptar, marcar listo, salir a entregar, entregar o cancelar, se abre WhatsApp con el mensaje para el cliente ya escrito.</span></span>
+          </label>
+        </div>
+        <div class="tarjeta">
           <p class="suave" style="margin:0 0 4px">Sesión iniciada como</p>
           <strong id="usuario"></strong>
           <button class="btn-borde" id="salir" style="margin-top:12px">Cerrar sesión</button>
@@ -110,8 +116,9 @@
   <div class="toast" id="toast" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../config.js?v=1796407807"></script>
-  <script src="../menu.js?v=1796407807"></script>
-  <script src="panel.js?v=1796407807"></script>
+  <script src="../config.js?v=1796408534"></script>
+  <script src="../menu.js?v=1796408534"></script>
+  <script src="../estados.js?v=1796408534"></script>
+  <script src="panel.js?v=1796408534"></script>
 </body>
 </html>

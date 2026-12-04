@@ -5,7 +5,7 @@ window.MENU = {
   restaurante: "Taquería La Esquina",
   iniciales: "LE",
   // Número de WhatsApp con código de país, solo dígitos (52 + 10 dígitos para México)
-  whatsapp: "5218100000000",
+  whatsapp: "528134464646",
   horario: "Abierto hasta 23:00",
   tiempoEntrega: "30–40 min",
   costoEnvio: 25,

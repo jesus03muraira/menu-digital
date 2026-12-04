@@ -61,6 +61,18 @@
     $("pago").appendChild(o);
   });
 
+  // Datos del cliente de su pedido anterior y aviso de pedido en curso
+  try {
+    const d = JSON.parse(localStorage.getItem("datosCliente") || "null");
+    if (d) { $("cliente").value = d.nombre || ""; $("telefono").value = d.tel || ""; $("direccion").value = d.dir || ""; }
+    const a = JSON.parse(localStorage.getItem("pedidoActivo") || "null");
+    if (a && Date.now() - a.desde < 6 * 3600 * 1000) {
+      $("enCurso").href = "pedido.html?id=" + a.id + "&t=" + a.t;
+      $("enCursoTxt").textContent = "Tienes un pedido en curso (#" + a.id + ")";
+      $("enCurso").hidden = false;
+    }
+  } catch (e) {}
+
   // ---------- Pestañas ----------
   M.categorias.forEach((c, i) => {
     const b = document.createElement("button");
@@ -162,15 +174,16 @@
   async function enviar() {
     const nombre = $("cliente").value.trim();
     const dir = $("direccion").value.trim();
-    if (!nombre || (entrega === "domicilio" && !dir)) {
-      mostrarError(entrega === "domicilio" ? "Escribe tu nombre y dirección." : "Escribe tu nombre.");
-      return;
-    }
+    const tel = $("telefono").value.replace(/\D/g, "").slice(-10);
+    if (!nombre) return mostrarError("Escribe tu nombre.");
+    if (tel.length !== 10) return mostrarError("Escribe tu WhatsApp a 10 dígitos para avisarte cómo va tu pedido.");
+    if (entrega === "domicilio" && !dir) return mostrarError("Escribe tu dirección.");
     const boton = $("enviar");
     boton.disabled = true;
     $("error").hidden = true;
 
     let folio = null;
+    let token = null;
     let envio = entrega === "domicilio" ? M.costoEnvio : 0;
     let total = subtotal() + envio;
     if (conBase) {
@@ -180,7 +193,7 @@
         const r = await fetch(SB.url + "/rest/v1/rpc/crear_pedido", {
           method: "POST", headers, signal: ctrl.signal,
           body: JSON.stringify({
-            p_cliente: nombre, p_entrega: entrega, p_direccion: entrega === "domicilio" ? dir : "",
+            p_cliente: nombre, p_telefono: "52" + tel, p_entrega: entrega, p_direccion: entrega === "domicilio" ? dir : "",
             p_pago: $("pago").value, p_notas: $("notas").value.trim(),
             p_items: Object.entries(carrito).map(([id, cantidad]) => ({ id, cantidad }))
           })
@@ -197,6 +210,7 @@
           throw new Error(datos && datos.message);
         }
         folio = datos.id;
+        token = datos.token;
         envio = Number(datos.envio);
         total = Number(datos.total);
       } catch (err) {
@@ -215,12 +229,27 @@
       "*Total: " + fmt(total) + "*",
       "",
       "Nombre: " + nombre,
+      "WhatsApp: " + tel,
       "Entrega: " + (entrega === "domicilio" ? "A domicilio — " + dir : "Paso a recoger"),
       "Pago: " + $("pago").value,
       $("notas").value.trim() ? "Notas: " + $("notas").value.trim() : null
     ].filter((l) => l !== null).join("\n");
     boton.disabled = false;
-    window.location.href = "https://wa.me/" + M.whatsapp + "?text=" + encodeURIComponent(msg);
+    const wa = "https://wa.me/" + M.whatsapp + "?text=" + encodeURIComponent(msg);
+    if (folio && token) {
+      // Pedido guardado: ir a la página de seguimiento, que tiene el botón para mandarlo por WhatsApp
+      const seguimiento = "pedido.html?id=" + folio + "&t=" + token;
+      const link = new URL(seguimiento, location.href).href;
+      const msgConLink = msg + "\n\nSeguimiento: " + link;
+      try {
+        localStorage.setItem("pedidoActivo", JSON.stringify({ id: folio, t: token, desde: Date.now() }));
+        localStorage.setItem("datosCliente", JSON.stringify({ nombre, tel, dir }));
+        sessionStorage.setItem("wa-" + folio, "https://wa.me/" + M.whatsapp + "?text=" + encodeURIComponent(msgConLink));
+      } catch (e) {}
+      window.location.href = seguimiento + "&nuevo=1";
+    } else {
+      window.location.href = wa;
+    }
   }
 
   function mostrarError(t) {

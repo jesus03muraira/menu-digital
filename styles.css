@@ -92,3 +92,4 @@ h1, h2, h3 { font-family: "Inter Tight", Inter, sans-serif; letter-spacing: -0.0
 .open.cerrado { color: #A3261B; }
 .aviso { margin: 14px 20px 0; padding: 12px 14px; background: #FBEDEA; color: #7A1E14; border-radius: 10px; font-size: 14px; }
 .btn-verde:disabled { opacity: .6; cursor: wait; }
+.en-curso { display: flex; justify-content: space-between; gap: 10px; margin: 14px 20px 0; padding: 12px 14px; background: #E6F2EC; color: #14532D; border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; }

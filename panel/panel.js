@@ -5,9 +5,26 @@
   const SB = window.SUPABASE;
   const db = window.supabase.createClient(SB.url, SB.key);
 
-  const SIGUIENTE = { nuevo: "preparando", preparando: "listo", listo: "entregado" };
-  const ACCION = { nuevo: "Aceptar", preparando: "Marcar listo", listo: "Entregado" };
-  const ETIQUETA = { nuevo: "Nuevo", preparando: "Preparando", listo: "Listo", entregado: "Entregado", cancelado: "Cancelado" };
+  // Siguiente estatus según el tipo de entrega
+  function siguiente(p) {
+    if (p.estatus === "nuevo") return ["preparando", "Aceptar"];
+    if (p.estatus === "preparando") return ["listo", "Marcar listo"];
+    if (p.estatus === "listo") return p.entrega === "domicilio" ? ["en_camino", "Salió a entregar"] : ["entregado", "Entregado"];
+    if (p.estatus === "en_camino") return ["entregado", "Entregado"];
+    return null;
+  }
+  const ETIQUETA = { nuevo: "Nuevo", preparando: "Preparando", listo: "Listo", en_camino: "En camino", entregado: "Entregado", cancelado: "Cancelado" };
+  const RESTAURANTE = (window.MENU && window.MENU.restaurante) || "el restaurante";
+  const BASE = new URL("../", location.href).href;
+  let avisarWa = localStorage.getItem("avisarWa") !== "0";
+
+  // Abre WhatsApp con el aviso para el cliente (se llama dentro del clic para que el navegador lo permita)
+  function avisarCliente(p, estatus) {
+    if (!avisarWa || !p.telefono) return;
+    const link = BASE + "pedido.html?id=" + p.id + "&t=" + p.token;
+    const msg = window.ESTADOS.mensaje({ ...p, estatus }, RESTAURANTE, link);
+    window.open("https://wa.me/" + p.telefono + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  }
 
   let pedidos = [];
   let productos = [];
@@ -61,6 +78,13 @@
     iniciar();
   });
 
+  $("avisarWa").checked = avisarWa;
+  $("avisarWa").addEventListener("change", () => {
+    avisarWa = $("avisarWa").checked;
+    localStorage.setItem("avisarWa", avisarWa ? "1" : "0");
+    toast(avisarWa ? "Se abrirá WhatsApp en cada cambio" : "Avisos por WhatsApp desactivados");
+  });
+
   $("salir").onclick = async () => { await db.auth.signOut(); mostrarLogin(); };
 
   // ---------- Abierto / cerrado y envío ----------
@@ -112,7 +136,7 @@
     $("kVentas").textContent = fmt(ventas);
     $("kTicket").textContent = fmt(validos.length ? Math.round(ventas / validos.length) : 0);
 
-    const activos = pedidos.filter((p) => ["nuevo", "preparando", "listo"].includes(p.estatus));
+    const activos = pedidos.filter((p) => ["nuevo", "preparando", "listo", "en_camino"].includes(p.estatus));
     $("cActivos").textContent = activos.length ? "(" + activos.length + ")" : "";
     const nNuevos = pedidos.filter((p) => p.estatus === "nuevo").length;
     $("puntoNuevos").hidden = !nNuevos;
@@ -123,15 +147,16 @@
     $("listaPedidos").innerHTML = lista.map((p) => {
       const hora = new Date(p.creado).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
       const items = (p.items || []).map((i) => "<li><span>" + i.cantidad + " × " + esc(i.nombre) + "</span><span>" + fmt(i.precio * i.cantidad) + "</span></li>").join("");
-      const sig = SIGUIENTE[p.estatus];
+      const sig = siguiente(p);
+      const tel = p.telefono ? p.telefono.replace(/^52/, "") : "";
       return '<article class="tarjeta pedido' + (p.estatus === "nuevo" ? " es-nuevo" : "") + '">' +
         '<div class="ped-head"><strong>#' + p.id + " · " + esc(p.cliente) + '</strong><span class="estatus e-' + p.estatus + '">' + ETIQUETA[p.estatus] + "</span></div>" +
-        '<div class="ped-meta">' + hora + " · " + (p.entrega === "domicilio" ? "A domicilio: " + esc(p.direccion) : "Pasa a recoger") + "<br>Pago: " + esc(p.pago) + "</div>" +
+        '<div class="ped-meta">' + hora + " · " + (p.entrega === "domicilio" ? "A domicilio: " + esc(p.direccion) : "Pasa a recoger") + "<br>Pago: " + esc(p.pago) + (tel ? ' · WhatsApp: <a href="https://wa.me/' + esc(p.telefono) + '" target="_blank" rel="noopener">' + esc(tel) + "</a>" : "") + "</div>" +
         '<ul class="ped-items">' + items + "</ul>" +
         (p.notas ? '<p class="ped-notas">' + esc(p.notas) + "</p>" : "") +
         '<div class="ped-pie"><span class="ped-total">Total ' + fmt(p.total) + (Number(p.envio) ? ' <span class="suave">(incluye envío ' + fmt(p.envio) + ")</span>" : "") + "</span>" +
         '<span class="ped-acciones">' +
-        (sig ? '<button class="btn-texto" data-cancelar="' + p.id + '">Cancelar</button><button class="btn-negro" style="min-height:40px;font-size:13px" data-avanzar="' + p.id + '" data-a="' + sig + '">' + ACCION[p.estatus] + "</button>" : "") +
+        (sig ? '<button class="btn-texto" data-cancelar="' + p.id + '">Cancelar</button><button class="btn-negro" style="min-height:40px;font-size:13px" data-avanzar="' + p.id + '" data-a="' + sig[0] + '">' + sig[1] + "</button>" : "") +
         "</span></div></article>";
     }).join("");
   }
@@ -148,8 +173,16 @@
   $("listaPedidos").addEventListener("click", (e) => {
     const av = e.target.closest("[data-avanzar]");
     const ca = e.target.closest("[data-cancelar]");
-    if (av) cambiarEstatus(Number(av.dataset.avanzar), av.dataset.a);
-    if (ca && confirmarCancelar(ca)) cambiarEstatus(Number(ca.dataset.cancelar), "cancelado");
+    if (av) {
+      const p = pedidos.find((x) => x.id === Number(av.dataset.avanzar));
+      avisarCliente(p, av.dataset.a);
+      cambiarEstatus(p.id, av.dataset.a);
+    }
+    if (ca && confirmarCancelar(ca)) {
+      const p = pedidos.find((x) => x.id === Number(ca.dataset.cancelar));
+      avisarCliente(p, "cancelado");
+      cambiarEstatus(p.id, "cancelado");
+    }
   });
   // Cancelar pide un segundo toque en vez de un cuadro de diálogo
   function confirmarCancelar(b) {

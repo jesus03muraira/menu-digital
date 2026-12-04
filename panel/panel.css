@@ -81,3 +81,6 @@ a { color: var(--texto); font-weight: 600; }
 
 .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--texto); color: #FFFFFF; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 50; }
 @media (max-width: 480px) { .form-nuevo { grid-template-columns: 1fr; } .kpis strong { font-size: 19px; } }
+.e-en_camino { background: #E3F2F7; color: #0F5470; }
+.fila-check { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.fila-check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--texto); flex-shrink: 0; }
